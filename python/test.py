@@ -38,6 +38,27 @@ def test_find_by_event_by_state():
   values = ['digg', 'Digg', '60', 'web', 'San Francisco', 'CA', '1-Dec-06', '8500000', 'USD', 'b']
   for i in range(0, len(keys)):
     assert row[keys[i]] == values[i]
+    
+def test_where_without_options():
+    assert len(FundingRaised.where()) > 0
+
+def test_find_by_raises_record_not_found():
+    from funding_raised import RecordNotFound
+
+    try:
+        FundingRaised.find_by({'company_name': 'NotFacebook'})
+    except RecordNotFound:
+        return
+
+    assert False, "Expected RecordNotFound"
+
+def test_find_by_preserves_search_priority():
+    row = FundingRaised.find_by({
+        'company_name': 'Facebook',
+        'state': 'NY'
+    })
+
+    assert row['company_name'] == 'Facebook'
 
 test_where_returns_events()
 test_where_returns_correct_keys()
@@ -48,3 +69,6 @@ test_where_returns_events_by_type()
 test_where_returns_no_events()
 test_find_by_event_by_company_name()
 test_find_by_event_by_state()
+test_where_without_options()
+test_find_by_raises_record_not_found()
+test_find_by_preserves_search_priority()
